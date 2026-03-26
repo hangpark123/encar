@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>엔카 품질 점수</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <!-- 헤더 -->
+  <header class="header">
+    <div class="header-left">
+      <img src="icons/icon48.png" alt="logo" class="logo">
+      <h1>엔카 품질 점수</h1>
+    </div>
+    <div class="status">
+      <span class="status-dot"></span>
+      <span id="status-text">대기중</span>
+    </div>
+  </header>
+
+  <!-- 재분석 -->
+  <section class="section">
+    <button id="btn-rescan" class="btn-primary">
+      <span class="btn-icon">&#x1f504;</span> 차량 재분석
+    </button>
+  </section>
+
+  <!-- 가중치 설정 -->
+  <section class="section">
+    <h2 class="section-title">점수 가중치 설정</h2>
+
+    <div class="preset-group">
+      <button id="preset-condition" class="btn-preset">상태우선</button>
+      <button id="preset-price" class="btn-preset">가격우선</button>
+      <button id="preset-default" class="btn-preset">기본</button>
+    </div>
+
+    <div class="weight-list">
+      <div class="weight-item">
+        <label>사고/보험</label>
+        <input type="range" id="weight-accident" min="0" max="50" value="15">
+        <span id="val-accident" class="weight-val">15</span>
+      </div>
+      <div class="weight-item">
+        <label>주행거리</label>
+        <input type="range" id="weight-mileage" min="0" max="50" value="10">
+        <span id="val-mileage" class="weight-val">10</span>
+      </div>
+      <div class="weight-item">
+        <label>가격</label>
+        <input type="range" id="weight-price" min="0" max="50" value="25">
+        <span id="val-price" class="weight-val">25</span>
+      </div>
+      <div class="weight-item">
+        <label>성능점검</label>
+        <input type="range" id="weight-inspection" min="0" max="50" value="15">
+        <span id="val-inspection" class="weight-val">15</span>
+      </div>
+      <div class="weight-item">
+        <label>렌트이력</label>
+        <input type="range" id="weight-rental" min="0" max="50" value="20">
+        <span id="val-rental" class="weight-val">20</span>
+      </div>
+      <div class="weight-item">
+        <label>소유주변경</label>
+        <input type="range" id="weight-ownerChanges" min="0" max="50" value="15">
+        <span id="val-ownerChanges" class="weight-val">15</span>
+      </div>
+    </div>
+
+    <div class="weight-total">
+      총합: <strong id="weight-total-value">100</strong>점
+      <span id="total-warning" class="warning" style="display:none">합계가 100이 아닙니다!</span>
+    </div>
+
+    <div class="btn-group">
+      <button id="btn-save-weights" class="btn-secondary">저장</button>
+      <button id="btn-reset-weights" class="btn-secondary">초기화</button>
+    </div>
+  </section>
+
+  <!-- 최소 점수 필터 -->
+  <section class="section">
+    <h2 class="section-title">최소 점수 필터</h2>
+    <div class="filter-row">
+      <input type="range" id="min-score-slider" min="0" max="95" step="5" value="0">
+      <span id="min-score-value">0점</span>
+    </div>
+    <button id="btn-apply-filter" class="btn-secondary">필터 적용</button>
+  </section>
+
+  <!-- OpenAI API -->
+  <section class="section">
+    <h2 class="section-title">OpenAI API 키</h2>
+    <div class="api-row">
+      <input type="password" id="openai-api-key" placeholder="sk-..." class="input-api">
+      <button id="btn-save-apikey" class="btn-secondary">저장</button>
+    </div>
+  </section>
+
+  <!-- 등급 안내 -->
+  <section class="section">
+    <h2 class="section-title">등급 안내</h2>
+    <div class="grade-table">
+      <div class="grade-row"><span class="grade-badge" style="background:#FFD700">S</span> 95점 이상 - 최상급</div>
+      <div class="grade-row"><span class="grade-badge" style="background:#00BCD4">A+</span> 90~94점 - 매우 우수</div>
+      <div class="grade-row"><span class="grade-badge" style="background:#4CAF50">A</span> 80~89점 - 우수</div>
+      <div class="grade-row"><span class="grade-badge" style="background:#2196F3">B</span> 70~79점 - 양호</div>
+      <div class="grade-row"><span class="grade-badge" style="background:#FF9800">C</span> 60~69점 - 보통</div>
+      <div class="grade-row"><span class="grade-badge" style="background:#F44336">D</span> 41~59점 - 미흡</div>
+      <div class="grade-row"><span class="grade-badge" style="background:#880000">F</span> 40점 이하 - 불량</div>
+    </div>
+  </section>
+
+  <!-- 푸터 -->
+  <footer class="footer">
+    v1.0.0
+  </footer>
+
+  <script src="constants.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>
