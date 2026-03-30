@@ -13,34 +13,35 @@
  *   부식: -2 per item (랭크 무관)
  */
 ((ns) => {
-  ns.scoreInspection = function (data, maxPoints) {
+  ns.scoreInspection = function scoreInspection(data, maxPoints) {
     if (data.isInspectionPrivate) return 0;
 
     let score = maxPoints;
     const {
-      hasInspection = false, hasReplacement = false, hasWelding = false, hasCorrosion = false,
-      hasDiagnosis  = false, diagFrameReplacement = false, diagPanelReplacement = false,
-      rankCounts    = null
-    } = data;
+      hasInspection = false,
+      hasReplacement = false,
+      hasWelding = false,
+      hasCorrosion = false,
+      hasDiagnosis = false,
+      diagFrameReplacement = false,
+      diagPanelReplacement = false,
+      rankCounts = null,
+    } = data || {};
 
-    // 엔카진단 미수검 감점
     if (!hasDiagnosis) {
       score -= 5;
     }
 
-    // 엔카진단 결과 기반
     if (hasDiagnosis) {
       if (diagFrameReplacement) score -= 12;
       if (diagPanelReplacement) score -= 3;
       const { diagnosisTier = 'BASIC' } = data;
       if (diagnosisTier === 'PLUSPLUS') score += 4;
-      return Math.max(0, score);
+      return Math.max(0, Math.min(maxPoints, score));
     }
 
-    // 일반 성능점검표 없는 경우
     if (!hasInspection) return Math.max(0, maxPoints * 0.5 - 5);
 
-    // 랭크별 세부 감점
     if (rankCounts) {
       score -= rankCounts.B.X * 15;
       score -= rankCounts.B.W * 12;
@@ -53,8 +54,8 @@
       const totalCorrosion = rankCounts.ONE.C + rankCounts.TWO.C + rankCounts.A.C + rankCounts.B.C;
       score -= totalCorrosion * 2;
     } else {
-      if (hasWelding)     score -= 10;
-      if (hasCorrosion)   score -= 5;
+      if (hasWelding) score -= 10;
+      if (hasCorrosion) score -= 5;
       if (hasReplacement) score -= 2;
     }
 
