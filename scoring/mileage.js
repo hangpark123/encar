@@ -1,37 +1,69 @@
 /**
  * 주행거리 점수 (mileage 만점)
- * - 총 주행거리: 15만km부터 1만km마다 1점 감점, 20만km 이상부터는 1만km마다 2점 감점
- * - 연간 주행거리: 5천km 이하인 경우 1천km마다 2점 감점 (과소주행 감점)
+ *
+ * 기준:
+ * - 연식 대비 예상 주행거리(연 1.5만km)를 기준으로 과다/과소주행을 함께 반영
+ * - 절대 누적 주행거리 12만km 이상은 추가 감점
  */
 ((ns) => {
-  ns.scoreMileage = function (data, maxPoints) {
-    const { mileage = 0, year = 0, month = 0 } = data;
-    if (!year || !mileage) return maxPoints * 0.5;
+  function getMileageMetrics(data) {
+    const { mileage = 0, year = 0, month = 0 } = data || {};
+    if (!year || !mileage) {
+      return {
+        mileage,
+        ageMonths: 0,
+        ageYears: 0,
+        expectedMileage: 0,
+        avgAnnualKm: 0,
+        ratio: 0,
+      };
+    }
 
     const now = new Date();
-    const nowYear = now.getFullYear(), nowMonth = now.getMonth() + 1;
-    const ageMonths = (month > 0)
-      ? Math.max(1, (nowYear - (2000 + year)) * 12 + (nowMonth - month))
-      : Math.max(12, (nowYear - (2000 + year)) * 12);
-    const avgAnnualKm = mileage / ageMonths * 12;
+    const currentYear = now.getFullYear();
+    const currentMonth = now.getMonth() + 1;
+    const fullYear = 2000 + year;
+    const ageMonths = month > 0
+      ? Math.max(1, (currentYear - fullYear) * 12 + (currentMonth - month))
+      : Math.max(6, (currentYear - fullYear) * 12);
+
+    const ageYears = ageMonths / 12;
+    const expectedMileage = Math.max(8000, ageYears * 15000);
+    const avgAnnualKm = mileage / ageYears;
+    const ratio = expectedMileage > 0 ? mileage / expectedMileage : 0;
+
+    return {
+      mileage,
+      ageMonths,
+      ageYears,
+      expectedMileage,
+      avgAnnualKm,
+      ratio,
+    };
+  }
+
+  ns.getMileageMetrics = getMileageMetrics;
+
+  ns.scoreMileage = function scoreMileage(data, maxPoints) {
+    const metrics = getMileageMetrics(data);
+    if (!metrics.ageMonths || !metrics.mileage) return maxPoints * 0.6;
 
     let deduction = 0;
 
-    // 총 주행거리 감점
-    if (mileage >= 150000) {
-      // 15만~20만km 구간: 1만km마다 1점
-      deduction += Math.floor((Math.min(mileage, 200000) - 150000) / 10000);
-      // 20만km 이상 구간: 1만km마다 2점
-      if (mileage >= 200000) {
-        deduction += Math.floor((mileage - 200000) / 10000) * 2;
-      }
-    }
+    if (metrics.ratio <= 0.45) deduction += 2.5;
+    else if (metrics.ratio <= 0.65) deduction += 1.2;
+    else if (metrics.ratio <= 1.15) deduction += 0;
+    else if (metrics.ratio <= 1.35) deduction += 1.2;
+    else if (metrics.ratio <= 1.6) deduction += 2.5;
+    else if (metrics.ratio <= 1.9) deduction += 4.2;
+    else if (metrics.ratio <= 2.3) deduction += 6.2;
+    else deduction += 8.3;
 
-    // 연간 주행거리 감점: 5천km 이하인 경우 1천km마다 2점
-    if (avgAnnualKm <= 5000) {
-      deduction += Math.floor((5000 - avgAnnualKm) / 1000) * 2;
-    }
+    if (metrics.mileage >= 120000) deduction += 0.8;
+    if (metrics.mileage >= 160000) deduction += 1.4;
+    if (metrics.mileage >= 200000) deduction += 2.0;
+    if (metrics.mileage >= 250000) deduction += 2.0;
 
-    return Math.max(0, maxPoints - deduction);
+    return Math.max(0, Math.round((maxPoints - deduction) * 10) / 10);
   };
 })(window.EncarScoring = window.EncarScoring || {});
